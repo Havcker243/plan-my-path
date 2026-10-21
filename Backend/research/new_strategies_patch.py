@@ -30,7 +30,7 @@ STRATEGY DESIGNS
    cost of rollback while giving the agent accurate information.
 
 3. adaptive
-   Source: "Retry, Switch, or Abstain?" (arXiv 2608.11977)
+   Source: Bench2Robust (arXiv 2608.11977, Chen et al. 2026) — "retry, switch, or abstain" describes recovery modes in the abstract
    Mechanism: Meta-controller — picks the empirically best strategy per fault:
      empty_read    → source_rollback  (1.00 across all seeds in Phases 1-3)
      wrong_user_id → restart          (uniform 1.00 when exercised)

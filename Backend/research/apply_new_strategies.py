@@ -123,7 +123,7 @@ NEW_BRANCHES = """        elif self.strategy in ("source_rollback", "selective")
             self.recoveries += 1
 
         else:  # adaptive
-            # Source: "Retry, Switch, or Abstain?" (arXiv 2608.11977)
+            # Source: Bench2Robust (arXiv 2608.11977, Chen et al. 2026)
             # Fault-type-aware meta-strategy: routes to the empirically best
             # rollback for each fault type based on Phases 1-3 results.
             fault_to_effective = {

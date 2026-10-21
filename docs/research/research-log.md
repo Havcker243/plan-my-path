@@ -670,3 +670,103 @@ All experiments are paused until quotas reset (October 13). Pending runs:
 2. Phase 4 remaining cells (seeds 303-305, 3 new strategies) — decision: revert to gemini-3.5-flash-lite to avoid daily quota fragmentation, or keep gemini-3.6-flash and run in daily batches
 
 **Recommendation on Phase 4 model:** Revert to gemini-3.5-flash-lite so Phase 4 completes in one day. The research question is about recovery strategies, not model performance. Model version is recorded per-cell so it can always be reported.
+
+---
+
+### October 14, 2026: three new strategies implemented; Phase 4b launched
+
+**apply_new_strategies.py** patched `tau_recovery.py` in place to add `rollback_with_reflection`, `verbal_correction`, and `adaptive` to the `STRATEGIES` tuple and the `recover()` dispatch. Seed choices were expanded from (300,301,302) to (300,301,302,303,304,305). Model kept at `gemini/gemini-3.5-flash-lite` (the `gemini-3.6-flash` free tier was only 20 req/day — too slow for a full run). The script asserts on the original STRATEGIES line so it cannot be re-run on an already-patched adapter without crashing.
+
+**Phase 4b** launched: task 0, seeds 300–302, three new strategies only (rollback_with_reflection / verbal_correction / adaptive), all three fault types, 27 cells. Matrix run `tau-matrix-20261019T063614Z-e8413b`. Selective cache structurally disabled finding documented: argument-level caching requires the fault to fall after independent reads that are re-invoked post-recovery; the `get_user_details` injection point means those reads are already in the restored context and the agent never re-calls them. Zero cache reuse observed across all existing cells.
+
+---
+
+### October 14–15, 2026: Phase 4b committed; midterm report work
+
+Phase 4b results (27 cells) committed to worktree branch at SHA `be12a1c`. Midterm report required three figures: a system architecture diagram, a reward-grid figure, and a trace comparison figure. Figures 1 and 4 generated as HTML/SVG artifacts. Instructor feedback received identifying data contradictions between figure captions and ground-truth matrix results — specifically, Figure 4's caption was inconsistent with the actual reward values from `results_table.csv`. Corrected Figure 4 using ground-truth values directly from the matrix cell JSONs. Confirmed `cell-NNN.json` schema: the `results` field is a top-level array (not a nested object), reward=null for quota-limit failures. All the earliest quota-error cells from Phase 3's first launch (`tau-matrix-20261009T052049Z-54abd7`) have null rewards due to Gemini 429s.
+
+---
+
+### October 20, 2026: Phase 5 complete; 288-cell results committed; fault-scope analysis; literature update
+
+#### Phase 5 results
+
+Phase 5 completed: `tau-matrix-20261019T061903Z-7bb033`, tasks 1+2, seeds 300–302, four strategies (no_recovery / restart / source_rollback / selective), `--skip-unfaulted`. 72 cells. Notable: task 2 coverage is thin — only seed 300 / empty_read reached (2 cells). Seeds 301–302 and tool_error/wrong_user_id for task 2 are all absent. Task 2 needs a separate phase.
+
+#### Results regenerated and committed
+
+`Backend/research/build_results_table.py` run from the Backend/research working directory (not repo root). Produced:
+- `docs/research/baselines/results/results_table.csv` — 288 rows across 14 matrix runs
+- `docs/research/baselines/results/summary_table.csv` — per-strategy-fault-task means, fault_exercised=True only
+- `docs/research/baselines/results/results_dashboard.html`
+
+Ran `git pull` (fast-forwarded 3 upstream commits). Staged 210 files and committed: SHA `eb76c7e`.
+
+#### Fault-scope analysis — key finding
+
+Read full Phase 4b trace for task-0 / tool_error / seed-301. Selective and verbal_correction split:
+
+| Metric | selective (0.0) | verbal_correction (1.0) |
+|---|---|---|
+| detected_at | step 8 | step 14 |
+| boundary_step | step 6 | step 13 |
+| invalidated_nodes | [9, 10] — 2 nodes | [19] — 1 node |
+| total_steps | 29 | 24 |
+
+Selective correctly identifies the source node (exact_source_accuracy: True, predicted=9) but its dependency closure rolls back to step 6, forcing re-execution of two nodes. Conversation hits `###STOP###` before exchange_items is called. Verbal_correction rolls back one step, prefetches a corrected result, and completes in five fewer steps.
+
+**Core finding:** optimal recovery scope is fault-type dependent. tool_error = transient single-call failure = 1-step prefetch sufficient (verbal_correction). empty_read = state corruption propagating through multiple nodes = clean snapshot boundary needed (source_rollback / rollback_with_reflection). wrong_user_id = identity contamination = bounds cleanly at source node (selective / source_rollback).
+
+**Adaptive routing miscalibration:** adaptive routes tool_error → selective based on Phase 1–3 data. The full 288-cell evaluation shows verbal_correction is strictly better on tool_error; adaptive routes wrong_user_id → restart but restart scores 0.67 while three other strategies score 1.00.
+
+Analysis memo saved to `docs/research/fault-scope-analysis-20261020.md`.
+
+#### Task 1 — selective dominance pattern
+
+| Fault | selective | source_rollback | restart | no_recovery |
+|---|---|---|---|---|
+| empty_read | 1.00 (n=2) | 0.33 (n=3) | 0.00 (n=1) | 0.67 (n=3) |
+| tool_error | 1.00 (n=1) | 0.00 (n=2) | 0.67 (n=3) | 1.00 (n=3) |
+| wrong_user_id | 1.00 (n=3) | 0.67 (n=3) | 0.00 (n=1) | 0.33 (n=3) |
+
+Selective is the only strategy that achieves 1.00 across all three fault types on task 1. Mechanism: selective invalidates 2 dependency nodes vs source_rollback's 3 on task-1 / empty_read — tighter closure better on this task structure. New strategies (rollback_with_reflection / verbal_correction / adaptive) have not been run on tasks 1–2 yet.
+
+#### Literature notes update
+
+Three new arXiv entries added to `docs/research/literature-notes.md`:
+- arXiv 2605.06737 — verbal_correction / Self-Healing Framework (targeted correction without deep rollback)
+- arXiv 2608.11977 — adaptive / Retry Switch or Abstain (fault-type-aware meta-routing)
+- arXiv 2609.18304 — rollback_with_reflection (rollback + verbal note to prevent repeated error)
+
+Point 9 added to "What Existing Methods Already Establish": fault-type-dependent optimal scope — no prior paper maps fault type to rollback depth on a standardized benchmark.
+
+Literature notes and fault-scope analysis committed: SHA `de20233`.
+
+#### Progress report draft updated
+
+`docs/research/progress-report-2-draft.md` fully rewritten. Old draft still said "no live performance result yet" — now replaced with:
+- Strategy count updated from 6 to 9
+- Full coverage table (288 cells, 14 runs)
+- Fault-scope key finding table
+- Task-1 selective dominance table
+- Adaptive routing limitation section
+- Challenges restructured into 5 specific limitation categories
+- Next stage updated to Phase 4a
+
+#### Phase 4a launch
+
+Phase 4a launched: task 0, seeds 303–305, all 9 strategies, all 3 faults, 81 cells total. Background task. Run `tau-matrix-20261021T034127Z-1a0699`. Killed by system memory pressure at 36/81 cells. `matrix.json` truncated mid-write (JSON incomplete) — not a blocker since individual `cell-*.json` files are valid. Resumed immediately with the same command; matrix runner skips existing cell files on re-run.
+
+---
+
+### October 21, 2026: Phase 4a resume; arXiv citation verification (in progress)
+
+Phase 4a resumed as background process. 36/81 cells completed before memory kill, 45 remaining. Run `tau-matrix-20261021T034127Z-1a0699` continues. The second `tau-matrix-20261021T045425Z-6d51a8` directory appeared untracked — this is the resumed run's new output directory.
+
+arXiv citation verification subagent launched in parallel to confirm titles and authors for 2605.06737, 2608.11977, and 2609.18304. Results pending; literature-notes.md will be updated with confirmed metadata once verification completes.
+
+**After Phase 4a completes:**
+1. Run `Backend/research/build_results_table.py` to regenerate CSV/HTML with ~288+45=333 cells
+2. Commit results (both tau-matrix directories + updated CSV/HTML)
+3. Check whether verbal_correction tool_error dominance and selective task-1 dominance replicate across new seeds 303–305
+4. Update progress-report-2-draft.md coverage table with Phase 4a final numbers

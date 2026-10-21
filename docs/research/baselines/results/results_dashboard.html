@@ -439,62 +439,510 @@ const DATA = {
       "strategy": "visible_retry",
       "reward": 1.0,
       "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 0.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "rollback_with_reflection",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "adaptive",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "rollback_with_reflection",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "adaptive",
+      "reward": 0.0,
+      "exercised": false
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "adaptive",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 300,
+      "fault": "empty_read",
+      "strategy": "no_recovery",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "empty_read",
+      "strategy": "restart",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "empty_read",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "empty_read",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "no_recovery",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "restart",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "source_rollback",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "restart",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": false
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "empty_read",
+      "strategy": "restart",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "empty_read",
+      "strategy": "source_rollback",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "empty_read",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "source_rollback",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "no_recovery",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "restart",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "source_rollback",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "selective",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "no_recovery",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "restart",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "empty_read",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "wrong_user_id",
+      "strategy": "adaptive",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 300,
+      "fault": "tool_error",
+      "strategy": "adaptive",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "empty_read",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "empty_read",
+      "strategy": "adaptive",
+      "reward": 0.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "rollback_with_reflection",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 301,
+      "fault": "wrong_user_id",
+      "strategy": "adaptive",
+      "reward": 0.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 301,
+      "fault": "tool_error",
+      "strategy": "adaptive",
+      "reward": 1.0,
+      "exercised": false
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "empty_read",
+      "strategy": "adaptive",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "wrong_user_id",
+      "strategy": "verbal_correction",
+      "reward": 1.0,
+      "exercised": true
+    },
+    {
+      "seed": 302,
+      "fault": "tool_error",
+      "strategy": "rollback_with_reflection",
+      "reward": 1.0,
+      "exercised": true
     }
   ],
   "coverage": [
     {
       "seed": 300,
       "fault": "empty_read",
-      "ex": 8,
-      "total": 13
+      "ex": 16,
+      "total": 24
     },
     {
       "seed": 300,
       "fault": "tool_error",
-      "ex": 4,
-      "total": 12
+      "ex": 10,
+      "total": 26
     },
     {
       "seed": 300,
       "fault": "wrong_user_id",
-      "ex": 6,
-      "total": 17
+      "ex": 14,
+      "total": 31
     },
     {
       "seed": 301,
       "fault": "empty_read",
-      "ex": 8,
-      "total": 12
+      "ex": 12,
+      "total": 26
     },
     {
       "seed": 301,
       "fault": "tool_error",
-      "ex": 6,
-      "total": 10
+      "ex": 12,
+      "total": 24
     },
     {
       "seed": 301,
       "fault": "wrong_user_id",
-      "ex": 6,
-      "total": 11
+      "ex": 12,
+      "total": 25
     },
     {
       "seed": 302,
       "fault": "empty_read",
-      "ex": 8,
-      "total": 12
+      "ex": 16,
+      "total": 26
     },
     {
       "seed": 302,
       "fault": "tool_error",
-      "ex": 2,
-      "total": 10
+      "ex": 9,
+      "total": 24
     },
     {
       "seed": 302,
       "fault": "wrong_user_id",
-      "ex": 6,
-      "total": 6
+      "ex": 15,
+      "total": 20
     },
     {
       "seed": 303,
@@ -551,8 +999,8 @@ const DATA = {
       "total": 6
     }
   ],
-  "last_matrix": "tau-matrix-20261014T204529Z-81c4b6",
-  "total_cells": 165
+  "last_matrix": "tau-matrix-20261019T063614Z-e8413b",
+  "total_cells": 288
 };
 const STRATS=["no_recovery","restart","visible_retry","checkpoint","source_rollback","selective","rollback_with_reflection","verbal_correction","adaptive"];
 const FAULTS=["empty_read","wrong_user_id","tool_error"];

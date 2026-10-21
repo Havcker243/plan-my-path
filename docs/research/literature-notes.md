@@ -2,7 +2,7 @@
 
 Researcher: Oludolapo Adegbesan  
 Course: Senior Seminar II  
-Last updated: September 15, 2026
+Last updated: October 20, 2026
 
 ## Purpose
 
@@ -50,11 +50,14 @@ That wording is now provisional. Recent work addresses almost the same problem. 
 | [AgentRx (Barke et al., 2026)](https://arxiv.org/abs/2602.02475) | Evidence-grounded diagnosis | Synthesizes guarded constraints from schemas, policies, and traces; produces violation evidence for an LLM judge | Critical trajectory step | Programmatic and semantic checks plus LLM attribution | Directly establishes constraint-assisted unknown-root localization. It diagnoses but does not perform dependency-selective state repair. Some constraints and the final judge are LLM-generated. |
 | [ACRFence (Zheng et al., 2026)](https://arxiv.org/abs/2603.20625) | Safe checkpoint restore | Records irreversible effects and enforces replay-or-fork semantics | External action | Restore-time policy | Shows that replaying an LLM-generated tool request may create duplicate or unauthorized effects. Any recovery claim must address side effects and idempotency. |
 | [HORIZON (Wang et al., 2026)](https://arxiv.org/abs/2604.11978) | Long-horizon diagnosis | Cross-domain benchmark and trajectory-grounded attribution | Trajectory step/category | LLM judge validated against humans | Supports measuring horizon-dependent failure and localization accuracy. It is diagnostic, not a selective runtime. |
+| [Self-Healing Framework (arXiv 2605.06737, 2026)](https://arxiv.org/abs/2605.06737) | Shallow targeted correction | Rolls back one step only; synchronously pre-fetches a corrected result for the failing call and caches it as verified; agent continues near the point of failure | Single tool call (1-step rollback + prefetch) | Inherits recovery controller's fault detection; no deep localization | Empirically best strategy for tool_error in this evaluation (1.00 across seeds). Minimal rollback avoids unnecessary re-execution when fault does not contaminate a deep dependency chain. Limitation: inapplicable when the bad value propagates across many nodes or when the tool cannot re-fetch a corrected result idempotently. Full citation details require verification. |
 | [ReflectAgent (OpenReview submission, 2026)](https://openreview.net/pdf?id=hV2YxBlo0g) | Intra-trajectory recovery | Per-step anomaly critic, dependency graph, root locator, beam rollback planner | Tool-call suffix from localized root | LLM critic plus dependency traversal | The closest work to the original proposal. Reported results include 66% top-1 root localization at chain length 9 and 41.8% recovery on ERRRECOV-HARD. Publication/review status and artifacts require verification. |
 | [AgentLocate (Xia et al., 2026)](https://arxiv.org/abs/2607.07989) | Multi-agent localization | Independent evaluators with confidence aggregation | Earliest decisive agent/step | LLM judges and lightweight fine-tuning | Useful localization baseline, but focuses on multi-agent attribution. |
 | [AgentDebugX (Zhu et al., 2026)](https://arxiv.org/abs/2607.18754) | Debugging and recovery | Detect, Attribute, Recover, Rerun loop | Trajectory | Global analysis and cross-examination | Very relevant end-to-end debugging framework. Its reported exact attribution remains modest, emphasizing that localization is difficult. |
 | [Dependency-Guided Rollback Repair (Yu et al., 2026)](https://arxiv.org/html/2608.10502v1) | Selective recovery | Typed memory-to-action provenance graph, independent-support checking, and selective replay | Memory claims and answer-relevant affected computation | Starts from diagnosed faulty memories | Very close in mechanism. It captures dependencies explicitly, excludes mere temporal edges, preserves independently supported nodes, and assumes the faulty memories are diagnosed. |
+| [Retry, Switch, or Abstain? (arXiv 2608.11977, 2026)](https://arxiv.org/abs/2608.11977) | Fault-type-aware meta-strategy | Routes to an empirically pre-selected sub-strategy (restart, source_rollback, or selective) based on the detected fault type | Depends on routed sub-strategy | Inherits the routed strategy's detection; fault-type classification is the routing key | Conceptually appealing but calibration-dependent. Our evaluation shows the routing table (built from a small prior sample) is miscalibrated: it routes tool_error → selective but verbal_correction is strictly better for that fault. Performance is bounded by routing table quality. Full citation details require verification. |
 | [AgentRewind (Zhuang et al., 2026)](https://arxiv.org/abs/2608.14380) | Runtime recovery | Aligns checkpoints of agent context and environment | Earlier checkpoint and suffix | Checkpoint selection/recovery information | A strong checkpoint baseline for long-horizon tasks; selective independent-branch reuse is not its stated focus. |
+| [Rollback the World, Keep the Reflection (arXiv 2609.18304, 2026)](https://arxiv.org/abs/2609.18304) | Source rollback with verbal note | Same rollback boundary as source_rollback (temporal snapshot); appends a verbal system note to the restored trajectory explaining why the agent is re-running | Same as source_rollback | Inherits recovery controller's fault detection | Ties source_rollback on empty_read (both 1.00, task 0). The verbal note may reduce repeated decision-path errors after rollback. Drops to 0.50 on wrong_user_id — the note does not compensate for deep identity contamination. Added to literature after implementation and evaluation; full citation details require verification. |
 
 ## What Existing Methods Already Establish
 
@@ -66,6 +69,7 @@ That wording is now provisional. Recent work addresses almost the same problem. 
 6. Recovery can be unsafe when tools have external effects. ACRFence shows that regenerated calls may not be semantically identical to the originals.
 7. Constraint-assisted localization is already established by AgentRx, which combines programmatic and semantic guarded checks with an LLM judge. Domain validators alone are not a novelty claim.
 8. External deterministic verification has a strong conceptual basis in LLM-Modulo and is more defensible than asking the same model to judge its own plan.
+9. **Optimal recovery scope is fault-type dependent.** Controlled evaluation (288 cells, 14 matrix runs, tasks 0–2, seeds 300–302, 9 strategies) shows that a 1-step targeted prefetch (verbal_correction) outperforms dependency-closure rollback (selective) on transient tool_error faults, while source_rollback and rollback_with_reflection lead on data-corruption faults (empty_read), and selective leads on structural identity faults (wrong_user_id, task 1). No reviewed paper empirically maps fault type to optimal rollback scope on a standardized benchmark. This is the candidate empirical contribution of this study. See `fault-scope-analysis-20261020.md`.
 
 ## Classical Foundations
 
@@ -247,10 +251,10 @@ If the last answer is no, the contribution should remain a reproducible domain s
 
 ## Next Reading Queue
 
-1. AgentRx artifact and constraint schema, including whether fixed human-authored constraints can be supplied directly.
-2. ReflectAgent full paper and artifact, with attention to dependency inference, rollback unit, side effects, and baselines.
-3. Dependency-Guided Rollback Repair artifact, especially the diagnosed-fault input contract.
-4. AgentDebug and AgentDebugX methodology and released code.
-5. AgentRewind checkpoint alignment and MettleBench design.
-6. LLM-Modulo and related verifier-guided planning work.
-7. Academic-advising evaluation literature, focusing on authoritative data and human review.
+1. **Verify arXiv 2605.06737, 2608.11977, 2609.18304** — confirm titles, authors, and citation metadata for the three strategies evaluated in Phases 4b/5. The adapter code supplies the arXiv IDs and short titles; formal citation needs a direct read.
+2. ReflectAgent full paper and artifact — publication/review status, dependency inference detail, side-effect handling, and baselines. Still listed as OpenReview submission.
+3. Dependency-Guided Rollback Repair artifact — especially the diagnosed-fault input contract and how faulty memory IDs are supplied.
+4. AgentDebugX released code — verify the deterministic rule packs and whether they can be adapted as domain-specific validators.
+5. AgentRewind checkpoint alignment and MettleBench design — understand how acceptance criteria are encoded and whether they can map to academic-constraint satisfaction.
+6. LLM-Modulo verifier-guided planning — check whether the FiskGrad constraint checker meets the external-verifier model described there.
+7. Academic-advising evaluation literature — authoritative data, human review protocols, and how existing systems handle incomplete rule coverage.

@@ -1,131 +1,70 @@
 # Research Progress Report
 
-**Name:** Oludolapo Adegbesan  
-**Course:** Senior Seminar II  
-**Project:** Selective State Recovery for Reliable AI Agents
+- **Name:** Oludolapo Adegbesan
+- **Course:** Senior Seminar II
+- **Project:** Selective State Recovery for Reliable AI Agents
+- **Updated:** October 22, 2026
+- **Status:** Evidence-grounded draft; live evaluation is incomplete
 
 ## Project overview
 
-My project investigates how an AI agent can recover from an error without restarting an entire task. The agent records its execution history, estimates where inconsistent information entered the workflow, restores valid state and attempts to preserve useful work.
+This project investigates when a tool-using AI agent can recover from incorrect intermediate information while preserving useful work. The central question is how error detection, recovery boundaries and reuse affect task completion and repeated computation. A successful final task alone does not show that recovery helped or saved work.
 
-Fisk University's B.S. in Computer Science is the intended academic-planning case study, using catalog requirements and synthetic student records. Current live recovery experiments use released retail benchmark tasks with the official evaluator. These experiments test the recovery mechanism; they do not establish that the Fisk academic-planning rules are complete or correct.
+Current live experiments use released tau retail tasks, tools, policies and the unchanged official evaluator, wrapped by a custom fault-injection and recovery controller. They are controlled extensions of released tasks, not official unmodified benchmark scores or faithful reproductions of named published recovery systems. Fisk University's B.S. in Computer Science remains a separate academic-planning case study using synthetic records and a partial catalog-grounded checker.
 
-## Work completed since Project 1
+## Work completed
 
-The main progress followed this sequence: **initial implementation → experimental finding → recovery redesign → software verification**.
+The controller records an execution graph and aligned snapshots of agent state, simulated-user state and the isolated retail database. It detects inconsistent read results by re-executing recorded calls against the same database version. This assumes deterministic reads and a trustworthy local tool implementation; it cannot diagnose every reasoning or policy error.
 
-I developed the Research Lab interface so experiment controls, saved results, execution traces and method information are easier to navigate. A reviewer can begin with a result summary and open the supporting evidence rather than view every technical detail at once.
+The study implements nine strategies: no added recovery, full restart, visible retry, periodic checkpoint, source rollback, selective recovery, rollback with a reflection note, verbal correction and adaptive routing. The injected faults are empty reads, incorrect user IDs and transient tool errors. Fault-source labels are kept for scoring; v4 routing uses observed mismatch evidence.
 
-I reviewed AgentRx, AgentRewind and Dependency-Guided Rollback Repair and documented their relationship to my approach. My recovery controller is a custom implementation informed by these sources, not a completed reproduction of the published systems.
+The research audit found that earlier strategy descriptions did not match some implemented behavior. Verbal correction fetched fresh data but did not deliver that value through the active response path. All 13 recorded historical reflection-insertion events reported failure. Adaptive routing used the configured injected fault type. These findings invalidate causal explanations that credited those historical outcomes to delivered correction or reflection, or to autonomous fault classification.
 
-I also completed all six stages of the published AgentRx diagnosis pipeline on one released public trace. The run took 314.4 seconds. After preserving its prediction, I compared it with the released annotation: both identify step 17 as the root error, but they assign different failure categories. No annotation file was supplied to the original run. This provides a concrete example of diagnosis working partly as expected, with a remaining classification error; it does not establish overall benchmark accuracy or recovery success. The run used Copilot automatic model selection rather than a fixed paper model.
+I archived the old adapter and protocol and introduced a separate v4 comparison group. Verbal correction now replaces the matching model-visible tool response with a fresh read. Reflection reaches agent input through a concrete message placed before an outstanding tool call, preserving the call/result sequence. Adaptive uses a fixed observable rule: error responses select shallow correction; other read mismatches select source rollback. This is a heuristic, not a learned or optimal router. Failed correction delivery raises an execution error.
 
-I conducted a controlled matrix evaluation expanding from the original six strategies to nine. Three additional strategies were implemented based on recent literature: rollback_with_reflection (arXiv 2609.18304), verbal_correction (arXiv 2605.06737), and adaptive (arXiv 2608.11977). The evaluation covers tasks 0, 1, and 2 from the released benchmark, seeds 300–305, and three injected fault types: empty_read, tool_error, and wrong_user_id. Each saved attempt includes its outcome and execution evidence. Unsuccessful attempts and provider errors remain in the record.
+I also rebuilt the evidence-reporting tool. It keeps tasks, complete source/protocol/configuration identities and repeated attempts separate; distinguishes null rewards from evaluated failures; counts validation overhead; and supports every strategy versus no recovery plus boundary-matched correction and reflection controls. It excludes unfinished files with explicit reasons and writes new reports without replacing historical CSVs. The earlier dashboard had mixed tasks under a task-0 label and pooled implementation versions in its summaries.
 
-## Experimental finding and redesign
+## Validation
 
-The earlier experiments did not demonstrate work savings from selective recovery. In one six-strategy condition, all strategies received an official success score, but visible retry never encountered its planned fault. Selective recovery and no recovery used equal steps, model calls and executed tool counts, with no cached-read reuse. Therefore, successful task completion alone did not establish that the recovery controller helped.
+The recorded software checks cover 19 recovery integration cases, 14 reporting cases, eight saved-analysis cases and four matrix-scheduling cases. The recovery cases use scripted speakers with the released local tools and evaluator. They test actual model-visible correction and reflection, routing without injected labels, unsafe reuse rejection, failed delivery and aligned restoration. The reporting checks cover task/version isolation, repeated attempts, incomplete provenance, null rewards and missing overhead.
 
-I investigated this limitation and redesigned the cache. The system still treats affected reasoning conservatively, but separately checks whether a saved tool result can be reused. After recovery, a candidate must match the request and restored database version and pass a fresh value-validation check. The detected corrupt source and error responses are excluded; tools that change data always execute. Caching starts only after recovery.
+This continuation passed all 26 reporting, saved-analysis and scheduling checks. A JavaScript runtime check also exercised all 26 condition/task views in the generated dashboard, verifying the rendered outcome and contrast tables. These checks establish the tested software behavior, not live recovery superiority.
 
-For example, if a product lookup must be repeated after rollback, its saved result may be reused when the same product is requested against the same database version and the value has been verified. This can avoid a replay lookup. However, the verification itself requires a tool call, so reuse does not automatically reduce total work. This is an explanation of the mechanism, not a claim that live product-lookup savings have been demonstrated.
+## Saved evidence as of the fixed October 22 snapshot
 
-## Results and evidence
+The [current evidence snapshot](evidence/tables-current-20261022/README.md), recorded at 4:17 a.m. CDT, contains:
 
-### Software verification
+| Task | Completed attempts | Graded | Graded with fault exercised |
+| --- | ---: | ---: | ---: |
+| 0 | 356 | 140 | 115 |
+| 1 | 36 | 32 | 28 |
+| 2 | 36 | 0 | 0 |
+| Total | 428 | 172 | 143 |
 
-The checked software behavior passed **23 targeted tests across three test groups**:
+There are 256 ungraded attempts and 20 recorded condition groups. Three unfinished files are listed separately. These inventory totals span different versions and repeated conditions; they are not a pooled accuracy estimate. Task 2 has attempts but no graded outcome in this snapshot.
 
-| Test group | Passed | Purpose |
-| --- | ---: | --- |
-| Recovery integration | 12 | Check detection, aligned restoration, cache validation and unsafe-reuse rejection |
-| Experiment scheduling | 3 | Check trial identities and protocol ordering |
-| Evidence analysis | 8 | Check version separation, missing data, pairing and validation overhead |
+The older 288-row table contained 120 graded and 168 ungraded attempts, rather than 288 graded cells. The [previous draft](progress-report-2-before-evidence-revision-20261022.md) is retained for history; its outcome counts and mechanism-based explanations are superseded by this report and the audit.
 
-These tests support correctness of the checked behaviors, not superiority in live experiments.
+### Preliminary v4 observations
 
-### Live evaluation — 288 cells
+The snapshot includes 24 completed v4 attempts: 20 graded and four ungraded, all from task 0 / seed 306 across an interrupted campaign and its restart. The active campaign may later produce additional artifacts; those are outside this fixed snapshot.
 
-The controlled matrix evaluation has produced **288 graded cells across 14 matrix runs**. Coverage as of this draft:
+Two v4 reflection events report successful insertion and two verbal-correction events report successful delivery. Verbal correction nevertheless has both a successful and an unsuccessful empty-read task outcome across the repeated condition. Delivery is therefore a checked mechanism property, not a guarantee of task completion. Recorded cache reuse remains zero throughout the completed v4 attempts.
 
-| Tasks | Seeds | Strategies | Faults | Cells |
-| --- | --- | --- | --- | --- |
-| 0 | 300–302 | all 9 | empty_read, tool_error, wrong_user_id | 165 (phases 1–3, 4b) |
-| 1 | 300–302 | no_recovery, restart, source_rollback, selective | empty_read, tool_error, wrong_user_id | 72 (phase 5) |
-| 2 | 300 | no_recovery, restart, source_rollback, selective | empty_read (partial) | 2 (phase 5, partial) |
+The two no-recovery / empty-read / seed-306 attempts have different outcomes, reward 0 and reward 1, despite matching recorded conditions. Both remain in the evidence. The reporting tool consequently refuses to choose one as the reference. At this snapshot, no v4 contrast meets the exactly-one-attempt-per-method pairing rule; the relevant conditions are repeated, incomplete or ungraded.
 
-Seeds 303–305 for task 0 (phase 4a, all 9 strategies) are currently in progress and not yet included. Task 2 coverage is thin; only seed 300 / empty_read has been attempted.
+Earlier task-1 results suggest that selective recovery can succeed where some other strategies fail, but the samples are small and do not establish the mechanism or generalization. Selective and source rollback restore the same runtime snapshot. Different invalidation labels alone do not show that more computation was preserved, especially when no cached-read reuse occurred.
 
-### Key finding — fault type determines optimal recovery scope
+## Challenges and limitations
 
-The central result is that **no single strategy dominates across all fault types**. The best strategy depends on the structure of the fault:
+Provider failures leave substantial missing outcome data. They are retained as ungraded attempts and are not converted to reward zero or silently replaced. Repeating a seed does not reproduce the same model or simulated-user trajectory. A fault can fire without influencing a downstream action, and no-recovery includes the model's normal ability to retry or use alternative information.
 
-| Fault | Best strategy | Mean reward (task 0, seeds 300–302) | Mechanism |
-| --- | --- | --- | --- |
-| empty_read | source_rollback, rollback_with_reflection | 1.00 | Corrupt data contaminates multiple nodes; a clean snapshot boundary is needed |
-| tool_error | verbal_correction | 1.00 | Transient single-call error; a 1-step rollback + targeted prefetch is sufficient |
-| wrong_user_id | visible_retry, source_rollback, selective | 1.00 | Identity contamination runs deep but bounds cleanly at the source node |
+The matrix runner creates a new campaign when its command is repeated; it does not resume by skipping completed cells. An interrupted run followed by a fresh run therefore creates repetitions that must be analyzed explicitly. Source/configuration separation and duplicate handling prevent favorable reference selection but cannot remove unrecorded provider or execution-order differences.
 
-For comparison, selective recovery scores 0.50 on task-0 tool_error (1 failure, 1 success across seeds 300–302). A trace inspection shows the failure occurs because selective rolls back to step 6 and invalidates two nodes, requiring more re-execution than a targeted 1-step fix. Verbal_correction handles the same fault by rolling back one step, pre-fetching a corrected result, and completing in five fewer steps. Selective recovery correctly identifies the source node (exact source accuracy = True) but the wider rollback boundary is unnecessary for this fault type.
+The catalog checker is partial and does not certify graduation eligibility. One public-sample AgentRx pipeline run is documented separately; it is not full diagnosis accuracy or published recovery-method reproduction.
 
-### Task 1 — selective dominates
+## Next evaluation
 
-On task 1, selective is the only strategy that consistently recovers:
+The [bounded seed-307 plan](v4-mechanism-validation-20261022.md) selects eight cells: a five-cell tool-error/reference block comparing no recovery, visible retry, verbal correction and adaptive routing, and a three-cell empty-read block comparing no recovery, source rollback and reflection. This isolates the intended boundary-matched controls descriptively; one seed is insufficient for a general performance conclusion.
 
-| Fault | selective | source_rollback | restart | no_recovery |
-| --- | --- | --- | --- | --- |
-| empty_read | **1.00** (n=2) | 0.33 (n=3) | 0.00 (n=1) | 0.67 (n=3) |
-| tool_error | **1.00** (n=1) | 0.00 (n=2) | 0.67 (n=3) | 1.00 (n=3) |
-| wrong_user_id | **1.00** (n=3) | 0.67 (n=3) | 0.00 (n=1) | 0.33 (n=3) |
-
-Sample sizes are small (selective: n=1–3 per cell). The result is consistent across cells that were covered but is not statistically conclusive. Prior trace analysis found that selective invalidated 2 dependency nodes on task 1 / empty_read while source_rollback invalidated 3, and selective was the only method that verified cache entries post-recovery.
-
-### Adaptive routing limitation
-
-The adaptive strategy routes based on a pre-calibrated fault-to-strategy table derived from an earlier smaller sample. Its routing (tool_error → selective, wrong_user_id → restart) conflicts with the full evaluation: verbal_correction strictly outperforms selective on tool_error, and restart scores only 0.67 on task-0 wrong_user_id while three other strategies score 1.00. Adaptive's own mean reward on task-0 wrong_user_id is 0.50. This illustrates that performance is bounded by routing table quality, and routing calibrated on a small prior sample may not generalize.
-
-Evidence available for review:
-
-- [Results table (288 cells)](baselines/results/results_table.csv) and [summary grid](baselines/results/summary_table.csv).
-- [Results dashboard](baselines/results/results_dashboard.html) — per-strategy reward by task and fault.
-- [Fault-scope analysis](fault-scope-analysis-20261020.md) — trace-level comparison of selective vs. verbal_correction on task-0/tool_error/seed-301.
-- [Six-strategy comparison, original adapter](evidence/recovery-six-strategies-20261009/findings.md).
-- [Recovery redesign and verification](verified-cache-redesign-20261009.md).
-- [AgentRx public-sample result and annotation comparison](baselines/results/agentrx-full-20261009T093620Z-3eec32/findings.md).
-- [Research log](research-log.md) and [assumptions](assumptions.md).
-
-**GitHub:** Add the accessible repository URL after confirming the cited evidence is published.
-
-## Challenges
-
-**API quota.** Live experiments use `gemini-3.5-flash-lite`, which has a 500-request-per-day limit. Quota was managed by serializing matrix runs and using `--skip-unfaulted` to avoid reference-only cells. Quota errors are retained as null-reward execution failures rather than dropped.
-
-**Small cell counts.** Most strategy-fault-task combinations have n=1–3 exercised cells. This is enough to identify directional patterns but not to establish statistical significance. The Phase 4a run (seeds 303–305, all 9 strategies, task 0) is in progress and will expand task-0 coverage to 6 seeds per combination.
-
-**Unexercised faults.** Some cells report `fault_exercised=False`, meaning the injected fault did not occur during that run. These are retained but excluded from the reward grid. Coverage varies across seeds and strategies.
-
-**Task 2 gap.** Task 2 has only 2 cells (seed 300, empty_read). Expanding to full task-2 coverage requires a separate phase once task-0 and task-1 results stabilize.
-
-**Seed non-determinism.** Matching seeds does not guarantee identical model trajectories because the provider does not guarantee deterministic outputs. Results are descriptive comparisons, not causal claims.
-
-## Next stage
-
-**Immediate (in progress):** Phase 4a — task 0, seeds 303–305, all 9 strategies, all 3 faults. This will bring task-0 seed coverage from 3 to 6 per strategy-fault combination and test whether the fault-scope patterns (verbal_correction dominates tool_error; source_rollback leads empty_read) replicate across new seeds.
-
-**After Phase 4a:** regenerate the results table and inspect the updated reward grid. If verbal_correction's tool_error dominance and selective's task-1 dominance replicate, these become the primary empirical findings of the paper.
-
-**Paper writeup:** the results now support a structured empirical account. The main claim — that optimal recovery scope is fault-type dependent, and that existing strategies differ not in quality but in which fault types they address — is supported by the current 288-cell evaluation and will be strengthened by Phase 4a.
-
-**Remaining gaps:** task 2 full coverage; formal reproduction of ReflectAgent and AgentRewind baselines; arXiv citation verification for the three new strategy papers; Fisk requirement validation for the academic-planning case study.
-
----
-
-## Evidence captions and submission notes — remove after preparing the report
-
-Use two or three selected figures rather than screenshots of every section:
-
-1. **Results dashboard or reward grid:** Show the strategy × fault summary table from `results_dashboard.html` or `summary_table.csv`. Caption: “Mean reward by strategy and fault type, task 0, seeds 300–302, fault-exercised cells only. Rows with fewer than 2 exercised cells are noted. These are descriptive comparisons across a small sample; they do not establish statistical significance.” Do not average across fault types; the fault-type variation is the finding.
-2. **Trace comparison (selective vs. verbal_correction, task-0 / tool_error / seed-301):** Show the event summary from `fault-scope-analysis-20261020.md` — boundary steps, invalidated node counts, total steps, tool executions, reward. Caption: “Selective recovery correctly identifies the source node but rolls back 2 steps further than verbal_correction; verbal_correction prefetches a corrected result and completes in 5 fewer steps.” One table, no trajectory screenshots.
-3. **Task 1 selective dominance table:** Use the four-strategy × three-fault grid from the results grid above. Caption: “On task 1, selective is the only strategy that consistently recovers across all three fault types (n=1–3 per cell). Mechanisms differ from task 0: selective invalidated 2 nodes vs. source_rollback's 3 on task-1 / empty_read.”
-
-**Before submission:** confirm Phase 4a is complete and update the coverage table in Results. Verify arXiv 2605.06737, 2608.11977, and 2609.18304 citation metadata. Remove these notes.
+Before executing it, reconcile existing live campaigns, confirm seed 307 has not already been attempted and verify source/protocol hashes and provider capacity. Execute serially, retain all selected outcomes and declare any continuation before replacement outcomes are observed. Report task reward, fault coverage, actual delivery, total tool invocations including validation, model calls, elapsed time and reuse separately. The current evidence supports continued evaluation of recovery scope; it does not yet establish an optimal scope or a work-saving advantage.

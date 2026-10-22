@@ -2,6 +2,10 @@
 
 This directory is the living record for the Senior Seminar II project.
 
+The [October 22 current evidence snapshot](evidence/tables-current-20261022/README.md) and [revised progress report](progress-report-2-draft.md) provide provenance-separated tables, all-strategy contrasts and corrected claims. The snapshot is fixed while live campaigns continue; its directory name does not imply it updates automatically.
+
+Start with the [October 22 v4 validation and next comparison](v4-mechanism-validation-20261022.md) and [October 21 saved-evidence audit](evidence/saved-evidence-audit-20261021/findings.md). They correct older outcome counts and mechanism claims. Historical results remain archived; repaired strategies require a separate comparison group.
+
 [October 9 research direction review](research-direction-review-20261009.md) explains current source grounding, implementation limits and the next evaluation priorities.
 
 The research asks whether an agent can recover from an error while preserving valid work. FiskGrad is the test interface; the research implementation lives in [Backend/research](../../Backend/research/).

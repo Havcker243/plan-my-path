@@ -770,3 +770,19 @@ arXiv citation verification subagent launched in parallel to confirm titles and 
 2. Commit results (both tau-matrix directories + updated CSV/HTML)
 3. Check whether verbal_correction tool_error dominance and selective task-1 dominance replicate across new seeds 303–305
 4. Update progress-report-2-draft.md coverage table with Phase 4a final numbers
+
+---
+
+### October 22, 2026: v4 mechanism repairs, offline validation and shared-workspace evidence snapshot
+
+Continued from the October 21 saved-evidence audit. Four targeted regression checks reproduced failed reflection insertion, undelivered verbal correction and injected-label adaptive routing in the old adapter (three failures, one missing-method error). Archived the pre-change adapter and protocol under `protocol-archive/tau-recovery-v3-before-delivery-fix-20261022.*`.
+
+Implemented v4: correction replaces the matching pending/history tool response with a fresh read; reflection uses a concrete message delivered to agent state and trajectory without splitting tool call/results; adaptive routes from observed mismatch evidence rather than configured injection type. Failed correction delivery is explicit. Matrix creation checks declared Cartesian counts. Current v4 seeds are 306–308, with 243 controlled cells and nine possible references. Earlier results do not evaluate these fixes.
+
+Validation passed: 19 distinct recovery integration checks (16-test suite plus three additional correction-safety checks), four scheduling checks and eight analysis checks. The analysis/scheduling suite required temporary-file access outside the workspace. Checks use scripted speakers/local tools and do not establish live performance.
+
+Two v4 campaigns appeared in the shared workspace during this work: `tau-matrix-20261022T053348Z-ffed13` and `tau-matrix-20261022T085549Z-4a16c3`. They were not launched by this validation work. A fixed snapshot of 14 completed attempts matching the checked adapter is saved in `evidence/v4-validation-20261022/`: 12 graded, two ungraded service errors, no eligible no-recovery/selective pair. Both empty-read/no-recovery/seed-306 attempts are retained (rewards 0 and 1), preventing favorable reference selection. Current reflection/correction events report delivery; cache hits remain zero.
+
+Materialized eight planned-only cells on seed 307 (five tool-error/reference cells and three empty-read cells). The initial seed-306 plans created here were explicitly superseded before execution after discovering the other campaigns. No live model experiment was launched by this validation work. Existing campaigns and repeated-attempt rules must be reconciled before further execution; rerunning the current matrix CLI creates another directory rather than resuming.
+
+See `v4-mechanism-validation-20261022.md` for exact saved plans, interpretation limits and next steps. Added an explicit correction notice to the previous progress report rather than presenting its 288 attempts as graded results or attributing outcomes to mechanisms that were not delivered.

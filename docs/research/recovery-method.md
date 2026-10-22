@@ -2,7 +2,7 @@
 
 This is our external recovery controller around pinned upstream code, not AgentRx, AgentRewind, AgentDebugX or DGRR. The official task, policy, tools, agent, user simulator and evaluator remain unchanged on disk. Instrumented task execution is a custom controlled-fault extension and is reported separately from unchanged official baseline scores.
 
-October 9 redesign: the current protocol is **v3 verified recovery cache**. The previous v2 protocol and all results remain archived. See [design and verification](verified-cache-redesign-20261009.md). The change has offline correctness evidence; earlier live outcomes do not evaluate this version.
+October 22 update: the current protocol is **v4 observed routing and delivery**. See [mechanism definitions, checked behavior and bounded comparison](v4-mechanism-validation-20261022.md). It adds model-visible direct correction and reflection, and replaces injected-label adaptive routing with a fixed observation-based heuristic. Current seeds are 306–308; the full Cartesian plan is 243 controlled cells plus nine references. The v3 adapter/protocol and earlier results remain archived separately. The six-strategy explanation and commands below describe the earlier design; use the v4 note and current CLI choices for new execution.
 
 ## Detection and dependency algorithm
 

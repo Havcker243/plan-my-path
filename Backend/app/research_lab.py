@@ -65,7 +65,7 @@ PROTOCOLS = {
         "method": "Official agent/user plus our external recovery controller; no recovery vs selective",
         "data": "Released retail task, tools, policy and simulated database; first get_user_details output replaced with an empty object",
         "evaluator": "Unchanged official evaluator; report fault coverage and localization separately from task reward",
-        "design": "Two executions: task 0, seed 300, empty_read, Gemini agent/user; matched 60-step/180s budgets; one recovery maximum; v2 adds 6s model pacing",
+        "design": "Current v4 pilot: two executions, task 0, seed 306, empty_read, Gemini agent/user; matched 60-step/180s budgets; one recovery maximum; 6s model pacing. Saved artifacts retain their recorded seed and version.",
         "question": "Can recovery restore a safe boundary on a released task, and what official reward follows?",
         "claim": "Controlled pilot only; custom fault extension is not an official suite score or published-method reproduction.",
     },

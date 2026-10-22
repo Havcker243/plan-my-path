@@ -29,9 +29,19 @@ def build_cells(protocol, tasks, seeds, faults, strategies, include_unfaulted=Tr
     return cells
 
 
+def validate_counts(protocol):
+    references = len(protocol["task_ids"]) * len(protocol["seeds"])
+    controlled = references * len(protocol["faults"]) * len(protocol["strategies"])
+    if (protocol["controlled_runs_planned"] != controlled
+            or protocol["unfaulted_reference_runs_planned"] != references):
+        raise ValueError("Declared protocol counts disagree with task/seed/fault/strategy dimensions")
+    return controlled + references
+
+
 def main():
     protocol_path = ROOT / "docs/research/tau-recovery-protocol.json"
     protocol = json.loads(protocol_path.read_text())
+    full_count = validate_counts(protocol)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true", help="Execute the selected live simulations")
     parser.add_argument("--tasks", nargs="+", choices=protocol["task_ids"], default=protocol["task_ids"])
@@ -48,7 +58,7 @@ def main():
     manifest = {"protocol_sha256": hashlib.sha256(protocol_path.read_bytes()).hexdigest(),
                 "adapter_sha256": hashlib.sha256((ROOT / "Backend/research/tau_recovery.py").read_bytes()).hexdigest(),
                 "status": "running" if args.execute else "planned_only", "planned_cells": len(cells), "cells": cells,
-                "full_protocol_cells": protocol["controlled_runs_planned"] + protocol["unfaulted_reference_runs_planned"],
+                "full_protocol_cells": full_count,
                 "protocol_definition": protocol,
                 "selection": {"tasks": args.tasks, "seeds": args.seeds, "faults": args.faults,
                               "strategies": args.strategies, "include_unfaulted": not args.skip_unfaulted}}

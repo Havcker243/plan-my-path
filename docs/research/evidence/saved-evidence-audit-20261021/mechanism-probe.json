@@ -1,0 +1,59 @@
+{
+  "scope": "Scripted-speaker software inspection; not live performance evidence",
+  "strategies": [
+    {
+      "strategy": "source_rollback",
+      "fault_exercised": true,
+      "events": [
+        {}
+      ],
+      "reflection_note_in_final_trajectory": false,
+      "reflection_note_visible_to_agent": false,
+      "cached_reads_reused": 0,
+      "tool_executions": 2,
+      "validation_tool_calls": 1
+    },
+    {
+      "strategy": "rollback_with_reflection",
+      "fault_exercised": true,
+      "events": [
+        {
+          "reflection_injected": false
+        }
+      ],
+      "reflection_note_in_final_trajectory": false,
+      "reflection_note_visible_to_agent": false,
+      "cached_reads_reused": 0,
+      "tool_executions": 2,
+      "validation_tool_calls": 1
+    },
+    {
+      "strategy": "verbal_correction",
+      "fault_exercised": true,
+      "events": [
+        {
+          "verbal_correction_prefetched": true
+        }
+      ],
+      "reflection_note_in_final_trajectory": false,
+      "reflection_note_visible_to_agent": false,
+      "cached_reads_reused": 0,
+      "tool_executions": 2,
+      "validation_tool_calls": 1
+    },
+    {
+      "strategy": "adaptive",
+      "fault_exercised": true,
+      "events": [
+        {
+          "effective_strategy": "source_rollback"
+        }
+      ],
+      "reflection_note_in_final_trajectory": false,
+      "reflection_note_visible_to_agent": false,
+      "cached_reads_reused": 0,
+      "tool_executions": 2,
+      "validation_tool_calls": 1
+    }
+  ]
+}

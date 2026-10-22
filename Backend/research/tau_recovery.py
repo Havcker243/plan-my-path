@@ -22,6 +22,7 @@ from research.official_baselines import BASELINES, verify_checkout, redact
 STRATEGIES = ("no_recovery", "restart", "visible_retry", "checkpoint", "source_rollback", "selective",
               "rollback_with_reflection", "verbal_correction", "adaptive")
 FAULTS = ("none", "empty_read", "wrong_user_id", "tool_error")
+METHOD_VERSION = "v4-observed-routing-and-delivery"
 FIELDS = ("agent_state", "user_state", "trajectory", "message", "from_role", "to_role", "step_count", "num_errors", "done", "termination_reason")
 
 
@@ -175,44 +176,100 @@ class RecoveryController:
             fresh = self.original_response(read["call"])
             self.validation_calls += 1
             if self.canonical(fresh) != self.canonical(read["response"]):
-                return read
+                return {**read, "revalidated_response": deepcopy(fresh)}
         return None
+
+    def classify_mismatch(self, suspect):
+        """Classify observable read evidence, never experiment/injection labels."""
+        observed = self.canonical(suspect["response"])
+        fresh = self.canonical(suspect["revalidated_response"])
+        if observed["error"]:
+            return "tool_error"
+        if observed["content"] == {}:
+            return "empty_read"
+        old, new = observed["content"], fresh["content"]
+        if isinstance(old, dict) and isinstance(new, dict) and old.get("user_id") != new.get("user_id"):
+            return "wrong_user_id"
+        return "inconsistent_read"
+
+    def deliver_reflection(self):
+        from tau2.data_model.message import UserMessage
+        # The source snapshot can have an outstanding assistant tool call.
+        # Insert before that call so no user message separates call and result.
+        note = UserMessage(role="user", timestamp=self.o.message.timestamp, content=(
+            "[System note: a tool call earlier in this conversation returned invalid data. "
+            "The conversation has been rolled back to just before that call. "
+            "Please continue normally.]"))
+        for history in (self.o.agent_state.messages, self.o.trajectory):
+            index = next((i for i, message in enumerate(history) if message is self.o.message), len(history))
+            history.insert(index, note.model_copy(deep=True))
+        self.events[-1]["reflection_injected"] = True
+        self.events[-1]["reflection_delivery"] = "agent_state_and_trajectory_before_pending_call"
+
+    def deliver_correction(self, suspect):
+        from tau2.data_model.message import MultiToolMessage, ToolMessage
+        # Re-read against the restored database. Deliver directly: the latest
+        # snapshot may already contain the bad result awaiting model dispatch.
+        fresh = self.original_response(suspect["call"])
+        self.tool_executions += 1
+        self.events[-1]["verbal_correction_prefetched"] = not fresh.error
+        if fresh.error:
+            raise RuntimeError("Correction read failed; no corrected value was delivered")
+        old = suspect["response"]
+        locations = set()
+
+        def replace(message, location):
+            if isinstance(message, MultiToolMessage):
+                return message.model_copy(update={"tool_messages": [
+                    replace(m, location) for m in message.tool_messages]}, deep=True)
+            if (isinstance(message, ToolMessage) and message.id == old.id
+                    and message.requestor == old.requestor and self.canonical(message) == self.canonical(old)):
+                locations.add(location)
+                # Retain call identity and ordering metadata for evaluator replay.
+                return message.model_copy(update={"content": fresh.content, "error": fresh.error}, deep=True)
+            return message
+
+        self.o.message = replace(self.o.message, "pending_message")
+        for location, history in (("agent_state", self.o.agent_state.messages),
+                                  ("user_state", self.o.user_state.messages),
+                                  ("trajectory", self.o.trajectory)):
+            history[:] = [replace(message, location) for message in history]
+        delivered = bool(locations.intersection({"pending_message", "agent_state"}))
+        self.events[-1].update(correction_delivered=delivered, correction_delivery_locations=sorted(locations))
+        if not delivered:
+            raise RuntimeError("Correction had no matching model-visible tool response")
+        # Preserve original observed evidence in the DAG; record the intervention
+        # separately. This does not establish that derived reasoning was repaired.
+        node = self.node("correction", [suspect["node_id"]], output=self.canonical(fresh),
+                         tool=suspect["call"].model_dump(mode="json"),
+                         db_after=self.o.environment.get_db_hash())
+        self.context.append(node)
 
     def recover(self, suspect):
         source = suspect["node_id"]
         affected = closure(self.nodes, {source})
-        if self.strategy == "restart":
+        effective = self.strategy
+        observed_kind = None
+        if self.strategy == "adaptive":
+            observed_kind = self.classify_mismatch(suspect)
+            # Fixed heuristic, not an oracle or a claim of optimal routing.
+            effective = "verbal_correction" if observed_kind == "tool_error" else "source_rollback"
+        if effective == "restart":
             target = self.snapshots[0]
             invalidated = {n["id"] for n in self.nodes}
-        elif self.strategy == "visible_retry":
+        elif effective in ("visible_retry", "verbal_correction"):
             target = self.snapshots[-1]
             invalidated = {n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
-        elif self.strategy == "checkpoint":
+        elif effective == "checkpoint":
             # Fixed periodic checkpoint rule, deliberately independent of source.
             target = next(s for s in reversed(self.snapshots) if s["attempt_step"] % 4 == 0)
             invalidated = {n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
-        elif self.strategy in ("source_rollback", "selective"):
+        elif effective in ("source_rollback", "selective", "rollback_with_reflection"):
             target = self.snapshots[suspect["snapshot_index"]]
-            invalidated = affected if self.strategy == "selective" else {
+            invalidated = affected if effective == "selective" else {
                 n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
-        elif self.strategy == "rollback_with_reflection":
-            target = self.snapshots[suspect["snapshot_index"]]
-            invalidated = {n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
-        elif self.strategy == "verbal_correction":
-            target = self.snapshots[-1]
-            invalidated = {n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
-        else:  # adaptive
-            fault_to_effective = {"empty_read": "source_rollback", "wrong_user_id": "restart", "tool_error": "selective"}
-            effective = fault_to_effective.get(self.fault, "source_rollback")
-            if effective == "restart":
-                target = self.snapshots[0]
-                invalidated = {n["id"] for n in self.nodes}
-            elif effective == "selective":
-                target = self.snapshots[suspect["snapshot_index"]]
-                invalidated = affected
-            else:
-                target = self.snapshots[suspect["snapshot_index"]]
-                invalidated = {n["id"] for n in self.nodes if n["attempt_step"] >= target["attempt_step"]}
+        else:
+            raise ValueError("No recovery boundary for strategy")
         self.invalidated.update(invalidated)
         for node in self.nodes:
             if node["id"] in invalidated:
@@ -223,40 +280,18 @@ class RecoveryController:
                             "db_hash_restored": target["db"].get_hash(),
                             "state_restored": list(FIELDS) + ["retail_db"],
                             "pre_recovery_trace": [m.model_dump(mode="json") for m in self.o.trajectory]})
+        if self.strategy == "adaptive":
+            self.events[-1].update(effective_strategy=effective, observed_fault_type=observed_kind,
+                                   routing_evidence="observed_read_mismatch")
         self.restore(target)
         self.recoveries += 1
-        if self.strategy == "selective":
+        if effective == "selective":
             self.verify_recovery_cache()
             self.events[-1]["verified_cache_entries"] = len(self.verified_cache)
-        elif self.strategy == "rollback_with_reflection":
-            try:
-                from tau2.data_model.simulation import Message
-                note = Message(role="user", content=(
-                    "[System note: a tool call earlier in this conversation "
-                    "returned invalid data. The conversation has been rolled "
-                    "back to just before that call. Please continue normally.]"))
-                self.o.trajectory.append(note)
-                self.events[-1]["reflection_injected"] = True
-            except Exception:
-                self.events[-1]["reflection_injected"] = False
-        elif self.strategy == "verbal_correction":
-            fresh = self.original_response(suspect["call"])
-            self.tool_executions += 1
-            if not fresh.error:
-                key = suspect["cache_key"]
-                self.cache[key] = {"node_id": suspect["node_id"], "response": deepcopy(fresh),
-                                   "call": suspect["call"], "db_hash": suspect["db_hash"]}
-                self.verified_cache.add(key)
-                self.events[-1]["verbal_correction_prefetched"] = True
-            else:
-                self.events[-1]["verbal_correction_prefetched"] = False
-        elif self.strategy == "adaptive":
-            fault_to_effective = {"empty_read": "source_rollback", "wrong_user_id": "restart", "tool_error": "selective"}
-            effective = fault_to_effective.get(self.fault, "source_rollback")
-            self.events[-1]["effective_strategy"] = effective
-            if effective == "selective":
-                self.verify_recovery_cache()
-                self.events[-1]["verified_cache_entries"] = len(self.verified_cache)
+        elif effective == "rollback_with_reflection":
+            self.deliver_reflection()
+        elif effective == "verbal_correction":
+            self.deliver_correction(suspect)
 
     def run(self):
         from tau2.data_model.simulation import TerminationReason
@@ -333,7 +368,7 @@ def main():
     os.environ.setdefault("LOGURU_LEVEL", "ERROR")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=("0", "1", "2"), default="0")
-    parser.add_argument("--seed", type=int, choices=(300, 301, 302, 303, 304, 305), default=300)
+    parser.add_argument("--seed", type=int, choices=(306, 307, 308), default=306)
     parser.add_argument("--fault", choices=FAULTS, default="empty_read")
     parser.add_argument("--strategies", nargs="+", choices=STRATEGIES, default=["no_recovery", "selective"])
     parser.add_argument("--output", required=True)
@@ -359,7 +394,8 @@ def main():
     if output.exists():
         raise FileExistsError("Preserve existing evidence; choose a new output path")
     output.parent.mkdir(parents=True, exist_ok=True)
-    record = {"schema_version": 1, "action": "tau-recovery", "started_at": datetime.now(timezone.utc).isoformat(),
+    record = {"schema_version": 1, "action": "tau-recovery", "method_version": METHOD_VERSION,
+              "started_at": datetime.now(timezone.utc).isoformat(),
               "upstream": lock["tau_bench"], "configuration": configuration.model_dump(mode="json"),
               "protocol": "docs/research/tau-recovery-protocol.json", "task": task.model_dump(mode="json"),
               "protocol_sha256": hashlib.sha256((ROOT / "docs/research/tau-recovery-protocol.json").read_bytes()).hexdigest(),

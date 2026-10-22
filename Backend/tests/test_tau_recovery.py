@@ -17,7 +17,7 @@ if importlib.util.find_spec("tau2") is None:
 from research.tau_recovery import RecoveryController, STRATEGIES, closure, digest
 from tau2.run import build_orchestrator, load_tasks
 from tau2.data_model.simulation import TextRunConfig
-from tau2.data_model.message import AssistantMessage, UserMessage, ToolCall, ToolMessage
+from tau2.data_model.message import AssistantMessage, UserMessage, ToolCall, ToolMessage, MultiToolMessage
 
 
 class TauRecoveryTests(unittest.TestCase):
@@ -26,11 +26,13 @@ class TauRecoveryTests(unittest.TestCase):
         config = TextRunConfig(domain="retail", llm_agent="mock", llm_user="mock", max_steps=60, seed=300)
         return build_orchestrator(config, task, seed=300)
 
-    def execute(self, strategy, fault="empty_read", parallel=False):
+    def execute(self, strategy, fault="empty_read", parallel=False, observe_agent=None):
         orch = self.orchestrator()
         uid = next(iter(orch.environment.tools.db.users))
 
         def agent(**kwargs):
+            if observe_agent is not None:
+                observe_agent(kwargs["messages"])
             if kwargs["messages"][-1].role == "tool":
                 return AssistantMessage(role="assistant", content="Read complete", cost=0, usage={})
             calls = [ToolCall(id="user-read", name="get_user_details", arguments={"user_id": uid})]
@@ -64,6 +66,88 @@ class TauRecoveryTests(unittest.TestCase):
                 self.assertEqual(row["reward"], row["simulation"]["reward_info"]["reward"])
                 self.assertLessEqual(len(row["events"]), 1)
                 self.assertLessEqual(row["total_attempt_steps"], 60)
+
+    def test_reflection_reaches_agent_without_breaking_tool_message_order(self):
+        histories = []
+        row = self.execute("rollback_with_reflection", observe_agent=lambda messages: histories.append(list(messages)))
+        self.assertTrue(row["events"][0]["reflection_injected"])
+        reflected = [messages for messages in histories if any(
+            "[System note: a tool call earlier" in (m.content or "") for m in messages)]
+        self.assertTrue(reflected, "Reflection must appear in actual model input")
+        for messages in reflected:
+            for index, message in enumerate(messages[:-1]):
+                if message.role == "assistant" and message.tool_calls:
+                    self.assertEqual(messages[index + 1].role, "tool")
+
+    def test_verbal_correction_delivers_fresh_value_to_model(self):
+        values = []
+        def observe(messages):
+            values.extend(m.content for m in messages[-1:] if m.role == "tool")
+        row = self.execute("verbal_correction", observe_agent=observe)
+        self.assertEqual(values[0], "{}")
+        self.assertNotEqual(values[-1], "{}", "Prefetch must replace the pending corrupt value")
+        self.assertTrue(row["events"][0]["correction_delivered"])
+        self.assertEqual(row["cached_reads_reused"], 0, "Direct correction is not memoization")
+        self.assertEqual(row["total_tool_invocations"], row["tool_executions"] + row["validation_tool_calls"])
+
+    def test_adaptive_routes_from_observations_not_configured_fault(self):
+        controller, call, key = self.cache_controller()
+        controller.response(call)
+        original = controller.reads[-1]
+        fresh = original["response"].model_copy(deep=True)
+        suspect = dict(original, revalidated_response=fresh)
+        suspect["response"] = fresh.model_copy(update={"content": "{}"}, deep=True)
+        controller.fault = "tool_error"  # Deliberately contradict the observed value.
+        self.assertEqual(controller.classify_mismatch(suspect), "empty_read")
+        suspect["response"] = fresh.model_copy(update={"error": True}, deep=True)
+        self.assertEqual(controller.classify_mismatch(suspect), "tool_error")
+
+    def test_adaptive_tool_error_uses_model_visible_correction(self):
+        row = self.execute("adaptive", fault="tool_error")
+        event = row["events"][0]
+        self.assertEqual(event["effective_strategy"], "verbal_correction")
+        self.assertEqual(event["routing_evidence"], "observed_read_mismatch")
+        self.assertTrue(event["correction_delivered"])
+
+    def test_correction_preserves_call_identity_and_unrelated_batch_results(self):
+        controller, call, key = self.cache_controller()
+        controller.response(call)
+        suspect = controller.reads[-1]
+        suspect["response"] = suspect["response"].model_copy(update={"content": "{}"}, deep=True)
+        bad = suspect["response"]
+        unrelated = bad.model_copy(update={"id": "unrelated-call"}, deep=True)
+        controller.o.message = MultiToolMessage(role="tool", tool_messages=[bad, unrelated])
+        controller.events.append({})
+        before = controller.tool_executions
+        controller.deliver_correction(suspect)
+        corrected, untouched = controller.o.message.tool_messages
+        self.assertEqual(corrected.id, call.id)
+        self.assertEqual(corrected.timestamp, bad.timestamp)
+        self.assertNotEqual(corrected.content, "{}")
+        self.assertEqual(untouched, unrelated)
+        self.assertEqual(controller.tool_executions, before + 1)
+        self.assertTrue(controller.events[-1]["correction_delivered"])
+
+    def test_failed_correction_cannot_be_reported_as_delivered(self):
+        controller, call, key = self.cache_controller()
+        controller.response(call)
+        suspect = controller.reads[-1]
+        controller.o.message = suspect["response"]
+        controller.events.append({})
+        error = suspect["response"].model_copy(update={"error": True}, deep=True)
+        with patch.object(controller, "original_response", return_value=error):
+            with self.assertRaisesRegex(RuntimeError, "Correction read failed"):
+                controller.deliver_correction(suspect)
+        self.assertFalse(controller.events[-1]["verbal_correction_prefetched"])
+        self.assertNotIn("correction_delivered", controller.events[-1])
+
+    def test_correction_without_matching_model_input_fails_explicitly(self):
+        controller, call, key = self.cache_controller()
+        controller.response(call)
+        controller.events.append({})
+        with self.assertRaisesRegex(RuntimeError, "no matching model-visible"):
+            controller.deliver_correction(controller.reads[-1])
+        self.assertFalse(controller.events[-1]["correction_delivered"])
 
     def test_independent_batch_read_reused_but_corrupt_read_reexecuted(self):
         row = self.execute("selective", parallel=True)

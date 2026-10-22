@@ -1,6 +1,14 @@
 {
-  "protocol_id": "tau-retail-controlled-recovery-v3-verified-cache",
+  "protocol_id": "tau-retail-controlled-recovery-v4-observed-routing-and-delivery",
   "amendments": [
+    {
+      "date": "2026-10-22",
+      "reason": "Offline audit found undelivered corrections, failed reflection insertion and injected-label adaptive routing",
+      "change": "New comparison group: deliver fresh corrections directly to matching model-visible tool messages, insert a concrete reflection message into agent input before an outstanding tool call, and route adaptive from observed mismatch evidence. Use fresh seeds 306-308. Old adapters and outcomes remain separate. Historical model/seed/strategy amendments below do not describe this version.",
+      "original_protocol": "docs/research/protocol-archive/tau-recovery-v3-before-delivery-fix-20261022.json",
+      "original_adapter": "docs/research/protocol-archive/tau-recovery-v3-before-delivery-fix-20261022.py",
+      "original_outcomes_retained": true
+    },
     {
       "date": "2026-10-07",
       "reason": "First selective attempt hit provider free-tier per-minute quota",
@@ -28,7 +36,7 @@
       "original_outcomes_retained": true
     }
   ],
-  "frozen_before_first_adapter_trial": "2026-10-09",
+  "frozen_before_first_adapter_trial": "2026-10-22",
   "scope": "Controlled recovery extension using official released retail tasks, tools, policy and unchanged evaluator; distinct from unmodified benchmark results",
   "task_split": "base",
   "task_ids": [
@@ -37,12 +45,9 @@
     "2"
   ],
   "seeds": [
-    300,
-    301,
-    302,
-    303,
-    304,
-    305
+    306,
+    307,
+    308
   ],
   "faults": [
     "empty_read",
@@ -62,10 +67,10 @@
     "adaptive"
   ],
   "controlled_runs_planned": 243,
-  "unfaulted_reference_runs_planned": 18,
+  "unfaulted_reference_runs_planned": 9,
   "pilot": {
     "task_id": "0",
-    "seed": 300,
+    "seed": 306,
     "fault": "empty_read",
     "strategies": [
       "no_recovery",
@@ -106,7 +111,10 @@
     "Seed does not guarantee identical provider output or deterministic paired trajectories.",
     "Source rollback and selective recovery may coincide under conservative dependencies; do not tune faults to force an advantage.",
     "Full matrix is planned, not yet completed. Published recovery methods are not relabeled as implemented.",
-    "v3 has offline correctness evidence only before new live trials; do not pool with earlier adapter versions. Cache-hit counts alone do not establish net work savings."
+    "v4 starts a separate comparison group. Earlier live outcomes do not evaluate corrected mechanisms. Cache-hit counts alone do not establish net work savings.",
+    "Adaptive is a fixed heuristic: observed error flag routes to verbal_correction; all other read mismatches route to source_rollback. It receives no injected fault-type label. Routing is not claimed optimal.",
+    "Verbal correction re-reads against the restored DB and replaces matching pending/history tool messages by call ID, requestor and original value. It does not guarantee repair of derived reasoning. Failed delivery is an ungraded execution failure.",
+    "Reflection is a controller-authored user message in agent state and trajectory, inserted before the outstanding assistant tool call. It is not model-generated reflection. Failed insertion is not silently ignored."
   ],
   "cache_reuse_rule": "After selective recovery only; exact tool/arguments/requestor/DB-hash match; saved value independently revalidated against restored DB; detected source and errors excluded; writes never cached. Equal tool outputs do not establish reasoning independence.",
   "timeout_semantics": "Cooperative upstream timeout, not a hard deadline. Report elapsed time and overruns separately from official reward."

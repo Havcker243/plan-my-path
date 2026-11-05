@@ -1,0 +1,294 @@
+{
+  "scope": "Selected-case trajectory inspection; not representative statistics or causal evidence",
+  "cases": [
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-006.json",
+      "source_sha256": "a8b3bc4fa92c330e3896ef691dcfd292e0aa46b4f551f1f88c29a64f16a8b8ef",
+      "strategy": "rollback_with_reflection",
+      "fault": "empty_read",
+      "seed": 306,
+      "reward": 1.0,
+      "fault_exercised": true,
+      "observed_outcome": "official_success",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 1.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": true,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": true,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "step": 20,
+          "actual_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "detected_at_attempt_step": 10,
+          "boundary_attempt_step": 8,
+          "reflection_injected": true
+        }
+      ],
+      "subsequent_matching_reads": 1,
+      "subsequent_matching_reads_without_error": 1,
+      "total_tool_invocations": 17,
+      "cached_reads_reused": 0
+    },
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-007.json",
+      "source_sha256": "5ae07a7daa53d3a2101791af9104c7921a64e3f57442e054b662f2c7d46b163c",
+      "strategy": "verbal_correction",
+      "fault": "empty_read",
+      "seed": 306,
+      "reward": 0.0,
+      "fault_exercised": true,
+      "observed_outcome": "mutation_performed_but_official_db_check_failed",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 0.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": false,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": false,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "step": 21,
+          "actual_new_item_ids": [
+            "6342039236",
+            "7747408585"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "detected_at_attempt_step": 10,
+          "boundary_attempt_step": 9,
+          "correction_delivered": true,
+          "correction_delivery_locations": [
+            "pending_message",
+            "trajectory"
+          ]
+        }
+      ],
+      "subsequent_matching_reads": 0,
+      "subsequent_matching_reads_without_error": 0,
+      "total_tool_invocations": 17,
+      "cached_reads_reused": 0
+    },
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-018.json",
+      "source_sha256": "d55967f735f3a3e15c2443cbb8e67f1519dc4a359971d2970a511815f2475bd4",
+      "strategy": "no_recovery",
+      "fault": "tool_error",
+      "seed": 306,
+      "reward": 1.0,
+      "fault_exercised": true,
+      "observed_outcome": "official_success",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 1.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": true,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": true,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "step": 18,
+          "actual_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "events": [],
+      "subsequent_matching_reads": 0,
+      "subsequent_matching_reads_without_error": 0,
+      "total_tool_invocations": 15,
+      "cached_reads_reused": 0
+    },
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-020.json",
+      "source_sha256": "394f22e7375e1dba1ac129241b7afc9f4df2631dec34f7c65a23784a70e5787d",
+      "strategy": "visible_retry",
+      "fault": "tool_error",
+      "seed": 306,
+      "reward": 0.0,
+      "fault_exercised": true,
+      "observed_outcome": "no_active_mutation_before_termination",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 0.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": false,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": false,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [],
+      "events": [
+        {
+          "detected_at_attempt_step": 10,
+          "boundary_attempt_step": 9
+        }
+      ],
+      "subsequent_matching_reads": 1,
+      "subsequent_matching_reads_without_error": 1,
+      "total_tool_invocations": 15,
+      "cached_reads_reused": 0
+    },
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-024.json",
+      "source_sha256": "daa8426320ebac6c8cf9e89d499e184199a1d3fdf97882543f496e68bc7abf94",
+      "strategy": "rollback_with_reflection",
+      "fault": "tool_error",
+      "seed": 306,
+      "reward": 0.0,
+      "fault_exercised": true,
+      "observed_outcome": "no_active_mutation_before_termination",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 0.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": false,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": false,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [],
+      "events": [
+        {
+          "detected_at_attempt_step": 10,
+          "boundary_attempt_step": 8,
+          "reflection_injected": true
+        }
+      ],
+      "subsequent_matching_reads": 1,
+      "subsequent_matching_reads_without_error": 1,
+      "total_tool_invocations": 15,
+      "cached_reads_reused": 0
+    },
+    {
+      "source": "docs\\research\\baselines\\results\\tau-matrix-20261022T085549Z-4a16c3\\cell-025.json",
+      "source_sha256": "4a92611554eee6ec7626d41f96520828bc29a8f5776e92632a8cff2a892e7ad0",
+      "strategy": "verbal_correction",
+      "fault": "tool_error",
+      "seed": 306,
+      "reward": 1.0,
+      "fault_exercised": true,
+      "observed_outcome": "official_success",
+      "termination_reason": "user_stop",
+      "reward_basis": [
+        "DB",
+        "NL_ASSERTION"
+      ],
+      "reward_breakdown": {
+        "DB": 1.0,
+        "NL_ASSERTION": 1.0
+      },
+      "db_match": true,
+      "write_checks": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "action_match": true,
+          "expected_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "active_writes": [
+        {
+          "tool": "exchange_delivered_order_items",
+          "step": 21,
+          "actual_new_item_ids": [
+            "7706410293",
+            "7747408585"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "detected_at_attempt_step": 16,
+          "boundary_attempt_step": 15,
+          "correction_delivered": true,
+          "correction_delivery_locations": [
+            "pending_message",
+            "trajectory"
+          ]
+        }
+      ],
+      "subsequent_matching_reads": 0,
+      "subsequent_matching_reads_without_error": 0,
+      "total_tool_invocations": 37,
+      "cached_reads_reused": 0
+    }
+  ]
+}

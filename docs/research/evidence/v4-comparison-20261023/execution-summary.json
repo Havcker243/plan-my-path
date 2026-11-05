@@ -1,0 +1,145 @@
+{
+  "recorded_at_utc": "2026-10-23T06:46:55.566401+00:00",
+  "plan": "bounded-plan.json",
+  "campaign": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753",
+  "manifest_status": "finished_with_failures",
+  "planned_total": 8,
+  "attempted": 5,
+  "graded": 3,
+  "ungraded": 2,
+  "follow_up_status": "not_attempted_by_this_work_under_recorded_stop_rule",
+  "not_attempted_cells": [
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "source_rollback"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "rollback_with_reflection"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "no_recovery"
+    }
+  ],
+  "reason": "Two RateLimitError outcomes in the first block; no cells replaced or retried",
+  "sources": [
+    {
+      "path": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753\\cell-000.json",
+      "sha256": "b2af0d97dafa5434e7b33fbb138724f62bbc95b10960d8bc94784793ef32ea92"
+    },
+    {
+      "path": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753\\cell-001.json",
+      "sha256": "a563e03fb260aca8210748624345ef6248e76404559ca797a0ee5976e543630b"
+    },
+    {
+      "path": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753\\cell-002.json",
+      "sha256": "962f08f2467fd0b201d139627ecedac51e5193d0b117354cab6c47fa395299a9"
+    },
+    {
+      "path": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753\\cell-003.json",
+      "sha256": "5d08b2067386fea2b447da96a099e105fbbe5a230a4b6558597d979e1cf81262"
+    },
+    {
+      "path": "docs\\research\\baselines\\results\\tau-matrix-20261023T063612Z-3cb753\\cell-004.json",
+      "sha256": "4b5fbc911c088db633fc3e6374662076c09da17d77f59ac4416a9a4f5137798c"
+    }
+  ],
+  "rows": [
+    {
+      "strategy": "no_recovery",
+      "fault": "none",
+      "reward": 0.0,
+      "fault_exercised": false,
+      "total_attempt_steps": 17,
+      "model_calls": 12,
+      "total_tool_invocations": 34,
+      "cached_reads_reused": 0,
+      "duration": 97.42009050000343,
+      "termination_reason": "user_stop",
+      "error_class": ""
+    },
+    {
+      "strategy": "visible_retry",
+      "fault": "tool_error",
+      "reward": 1.0,
+      "fault_exercised": true,
+      "total_attempt_steps": 24,
+      "model_calls": 16,
+      "total_tool_invocations": 17,
+      "cached_reads_reused": 0,
+      "duration": 135.6347800999938,
+      "termination_reason": "user_stop",
+      "error_class": ""
+    },
+    {
+      "strategy": "verbal_correction",
+      "fault": "tool_error",
+      "reward": 0.0,
+      "fault_exercised": true,
+      "total_attempt_steps": 18,
+      "model_calls": 12,
+      "total_tool_invocations": 16,
+      "cached_reads_reused": 0,
+      "duration": 103.11871910002083,
+      "termination_reason": "user_stop",
+      "error_class": ""
+    },
+    {
+      "strategy": "adaptive",
+      "fault": "tool_error",
+      "reward": null,
+      "fault_exercised": false,
+      "total_attempt_steps": 5,
+      "model_calls": null,
+      "total_tool_invocations": null,
+      "cached_reads_reused": null,
+      "duration": null,
+      "termination_reason": null,
+      "error_class": "RateLimitError"
+    },
+    {
+      "strategy": "no_recovery",
+      "fault": "tool_error",
+      "reward": null,
+      "fault_exercised": false,
+      "total_attempt_steps": 0,
+      "model_calls": null,
+      "total_tool_invocations": null,
+      "cached_reads_reused": null,
+      "duration": null,
+      "termination_reason": null,
+      "error_class": "RateLimitError"
+    }
+  ],
+  "boundary_matched_contrast": {
+    "group": "a0564b9080644767cf26bd1bc8498de8a98f4097217fbbd1e436bfc9105cf0c4",
+    "task": "0",
+    "fault": "tool_error",
+    "seed": 307,
+    "reference": "visible_retry",
+    "candidate": "verbal_correction",
+    "reference_attempts": 1,
+    "candidate_attempts": 1,
+    "deltas": {
+      "reward": -1.0,
+      "total_attempt_steps": -6,
+      "model_calls": -4,
+      "tool_executions": -1,
+      "validation_tool_calls": 0,
+      "total_tool_invocations": -1,
+      "cached_reads_reused": 0,
+      "duration": -32.51606099997298,
+      "estimated_attempt_cost_usd": 0
+    },
+    "status": "eligible"
+  },
+  "separate_campaign_discovered": "tau-matrix-20261023T063045Z-1c99a5",
+  "separate_campaign_treatment": "Retain separately and include in full-history snapshots. Do not substitute its outcomes for the unattempted follow-up cells."
+}

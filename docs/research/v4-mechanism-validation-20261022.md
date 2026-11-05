@@ -4,6 +4,8 @@ October 22 continuation: the [all-strategy evidence snapshot](evidence/tables-cu
 
 Recorded October 22, 2026. This is a new method/protocol group. Historical live outcomes do not evaluate the repaired mechanisms.
 
+October 23 execution update: the [bounded-comparison record](evidence/v4-comparison-20261023/README.md) documents five attempted seed-307 cells and three unattempted follow-up cells after quota exhaustion. The canonical [selection transcription](evidence/v4-comparison-20261023/bounded-plan.json) preserves the conditions below; the original planned-only directories are no longer present in the shared workspace. A separate seed-307 campaign was discovered and is retained rather than silently adopted as this plan's results.
+
 ## Changes and checked behavior
 
 - Verbal correction now re-reads the suspected call against the restored database and replaces its matching tool response in pending input and restored histories. Matching uses call ID, requestor and original canonical value. Unrelated batch results and call/timestamp metadata are preserved. Delivery is recorded separately from cache reuse; it is not a memoization hit. A failed read or absent model-visible target raises an execution error rather than reporting successful correction.
@@ -56,8 +58,8 @@ The initial planned-only seed-306 subsets created here were marked `superseded_b
 
 | Saved plan | Conditions | Selected cells |
 | --- | --- | ---: |
-| [Tool-error plan](baselines/results/tau-matrix-20261022T085728Z-75a83a/matrix.json) | Task 0, seed 307; no-recovery, visible retry, verbal correction, adaptive; one unfaulted reference | 5 |
-| [Empty-read plan](baselines/results/tau-matrix-20261022T085728Z-bc2e3b/matrix.json) | Task 0, seed 307; no-recovery, source rollback, reflection; no extra unfaulted reference | 3 |
+| [Tool-error selection](evidence/v4-comparison-20261023/bounded-plan.json) | Task 0, seed 307; no-recovery, visible retry, verbal correction, adaptive; one unfaulted reference | 5 |
+| [Empty-read selection](evidence/v4-comparison-20261023/bounded-plan.json) | Task 0, seed 307; no-recovery, source rollback, reflection; no extra unfaulted reference | 3 |
 
 These are feasibility comparisons with one seed, not enough to establish a best method. Their aim is to compare delivered shallow correction with the same shallow boundary without correction, and delivered reflection with the same source rollback without reflection.
 

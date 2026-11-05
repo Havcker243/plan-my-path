@@ -1,0 +1,60 @@
+{
+  "recorded_at_utc": "2026-10-23T06:39:04.619594+00:00",
+  "selection_origin": "docs/research/v4-mechanism-validation-20261022.md",
+  "record_scope": "Transcription of the October 22 predeclared selection, recorded after the first block began; not a new pre-run registration",
+  "adapter_sha256": "d0ffa207100eb08429e662a38ef541cebe39fc918f8d89433e88481c00c36745",
+  "protocol_sha256": "cbb93242e6ef797d5792d384e0b984f3dfb9e4d95fbfeaa373cd20b7c0fc9593",
+  "cells": [
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "none",
+      "strategy": "no_recovery"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "tool_error",
+      "strategy": "visible_retry"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "tool_error",
+      "strategy": "verbal_correction"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "tool_error",
+      "strategy": "adaptive"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "tool_error",
+      "strategy": "no_recovery"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "source_rollback"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "rollback_with_reflection"
+    },
+    {
+      "task": "0",
+      "seed": 307,
+      "fault": "empty_read",
+      "strategy": "no_recovery"
+    }
+  ],
+  "first_block": "docs/research/baselines/results/tau-matrix-20261023T063612Z-3cb753",
+  "follow_up_rule": "Run the three-cell empty-read block only if the first block has no ungraded execution errors and no other research run is active. Graded reward zero never triggers replacement or omission.",
+  "attempt_rule": "One attempt per selected cell; no replacement retries; retain all errors, unexercised faults and graded failures."
+}

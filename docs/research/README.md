@@ -2,6 +2,8 @@
 
 This directory is the living record for the Senior Seminar II project.
 
+Latest: [October 23 live bounded comparison](evidence/v4-comparison-20261023/README.md), [trajectory inspection](evidence/v4-comparison-20261023/seed306-findings.md), and [fixed full-history snapshot](evidence/tables-current-20261023/README.md). Five selected cells were attempted; the three-cell follow-up was not launched after quota exhaustion. The observed correction/retry ordering reverses across seeds, so earlier superiority claims remain unsupported.
+
 The [October 22 current evidence snapshot](evidence/tables-current-20261022/README.md) and [revised progress report](progress-report-2-draft.md) provide provenance-separated tables, all-strategy contrasts and corrected claims. The snapshot is fixed while live campaigns continue; its directory name does not imply it updates automatically.
 
 Start with the [October 22 v4 validation and next comparison](v4-mechanism-validation-20261022.md) and [October 21 saved-evidence audit](evidence/saved-evidence-audit-20261021/findings.md). They correct older outcome counts and mechanism claims. Historical results remain archived; repaired strategies require a separate comparison group.

@@ -786,3 +786,40 @@ Two v4 campaigns appeared in the shared workspace during this work: `tau-matrix-
 Materialized eight planned-only cells on seed 307 (five tool-error/reference cells and three empty-read cells). The initial seed-306 plans created here were explicitly superseded before execution after discovering the other campaigns. No live model experiment was launched by this validation work. Existing campaigns and repeated-attempt rules must be reconciled before further execution; rerunning the current matrix CLI creates another directory rather than resuming.
 
 See `v4-mechanism-validation-20261022.md` for exact saved plans, interpretation limits and next steps. Added an explicit correction notice to the previous progress report rather than presenting its 288 attempts as graded results or attributing outcomes to mechanisms that were not delivered.
+
+---
+
+### October 22, 2026: all-strategy reporting and corrected progress report
+
+Confirmed an existing tau recovery process was active using a read-only process check. Did not launch the seed-307 plan alongside it or modify the active adapter/protocol. Continued independent analysis work while the seed-306 campaign advanced.
+
+Archived the previous `build_results_table.py` and replaced its pooled summaries with provenance-separated reporting. Each group retains full adapter, protocol, input, configuration and upstream identity. Task identity is retained in both tables and dashboard. All eight recovery candidates can be compared with no recovery; visible-retry/verbal-correction and source-rollback/reflection controls are also supported. Repeated identities, null rewards, missing overhead and unfinished files remain explicit. Exactly-one-attempt pairing prevents favorable reference selection. Reports go to fresh directories and preserve analyzer source/hash and individual input hashes.
+
+Passed 26 offline checks: 14 new reporting cases, eight prior analysis cases and four scheduling cases. The generated dashboard was executed with a small JavaScript DOM implementation and all 26 condition/task views were checked. Cross-checked the 53 selective/no-recovery contrasts in the fixed snapshot against the prior strict analyzer: statuses and metric deltas agree. The archived analyzer hash matches its report metadata.
+
+Saved an initial 425-attempt snapshot in `evidence/tables-review-20261022/` and a later fixed snapshot in `evidence/tables-current-20261022/`. The latter, recorded at 4:17 a.m. CDT, contains 428 completed attempts: 172 graded and 256 ungraded, across 20 condition groups. Three unfinished files are listed as exclusions. Of these, 24 attempts are v4 (20 graded, four ungraded); no v4 contrast is eligible under the declared matching rule. Actual correction/reflection delivery is recorded, but repeated references and incomplete conditions prevent a clean comparison. V4 cached-read reuse remains zero.
+
+Rewrote `progress-report-2-draft.md` using the verified evidence and preserved the earlier draft as `progress-report-2-before-evidence-revision-20261022.md`. Removed claims of 288 graded cells, demonstrated optimal recovery scope, and causal benefits from undelivered old correction/reflection mechanisms. Task 2 still has no graded outcome in the fixed snapshot. Existing live work may add files later; snapshot counts are intentionally fixed and must not be described as automatically current.
+
+---
+
+### October 23, 2026: bounded live seed-307 block, quota stop and opposite correction/retry ordering
+
+The completed seed-306 campaign `tau-matrix-20261022T085549Z-4a16c3` attempted all 27 cells, with 24 grades and three ungraded errors (one invalid assistant-message ValueError and two timeouts). Its earlier interrupted campaign is retained separately.
+
+Preflight found no matching `python.exe` tau recovery process and no saved seed-307 attempt at the time of checking. Adapter and protocol hashes matched the v4 versions. Executed the predeclared five-cell seed-307 tool-error/reference block as `tau-matrix-20261023T063612Z-3cb753`, with no source/protocol changes or replacement attempts:
+
+- Unfaulted no-recovery reference: reward 0; user stop before any exchange mutation.
+- tool_error / visible_retry: reward 1; fault exercised, source detection correct.
+- tool_error / verbal_correction: reward 0; fault exercised, source detection correct and corrected value delivered; user stop before mutation.
+- tool_error / adaptive and faulted no_recovery: ungraded RateLimitError outcomes, fault not reached.
+
+Both graded faulted methods detected at step 8 and restored boundary step 7. Correction used six fewer steps, four fewer recorded model calls and one fewer total tool invocation, but failed the task; this is not an efficiency win. The observed ordering reverses seed 306, where visible retry failed and correction succeeded. This small descriptive comparison does not establish causality, equivalence or a best method.
+
+The provider reported exhaustion of its configured free-tier request quota. Under the block-boundary rule recorded in `evidence/v4-comparison-20261023/bounded-plan.json`, did not launch the three-cell empty-read follow-up. No failed cell was retried, no provider/model/billing tier was changed and the unattempted cells remain distinct from the two ungraded attempts. `execution-summary.json` validates the executed cell identities and source/protocol hashes against the earlier selection.
+
+A separate seed-307 campaign `tau-matrix-20261023T063045Z-1c99a5` was discovered after initial checks. Its attempts are preserved in the combined snapshot, not adopted as this work's follow-up. Point-in-time checks did not guarantee cross-session serialization; provider capacity and timing remain confounders.
+
+Inspected six selected seed-306 trajectories, preserving source hashes in `seed306-inspection.json`. One delivered empty-read correction performed an exchange but selected a white-backlit keyboard rather than the required no-backlight variant. Other failures stopped before mutation. A no-recovery tool-error success did not retry the failed user-detail call; needed identity/order information was available through other tools. These cases separate fault coverage, intervention delivery, mutation execution and official correctness.
+
+Saved `evidence/tables-current-20261023/`, a fixed 1:44 a.m. CDT snapshot of 460 completed attempts: 194 graded, 266 ungraded, 21 condition groups, three unfinished files excluded. It contains 56 v4 attempts, 42 graded. Dashboard verification covered all 27 condition/task views. Updated the progress report using these sources and preserved the prior evidence version. Further live work requires reconciling independent campaigns and a prospective continuation after provider capacity returns; do not silently replace seed-307 quota failures.

@@ -22,7 +22,13 @@ from research.official_baselines import BASELINES, verify_checkout, redact
 STRATEGIES = ("no_recovery", "restart", "visible_retry", "checkpoint", "source_rollback", "selective",
               "rollback_with_reflection", "verbal_correction", "adaptive")
 FAULTS = ("none", "empty_read", "wrong_user_id", "tool_error")
-METHOD_VERSION = "v4-observed-routing-and-delivery"
+METHOD_VERSION = "v5-fault-scope-routing"
+ADAPTIVE_ROUTING_RULE = {
+    "tool_error": "verbal_correction",
+    "empty_read": "source_rollback",
+    "wrong_user_id": "selective",
+}
+ADAPTIVE_ROUTING_DEFAULT = "source_rollback"
 FIELDS = ("agent_state", "user_state", "trajectory", "message", "from_role", "to_role", "step_count", "num_errors", "done", "termination_reason")
 
 
@@ -252,8 +258,8 @@ class RecoveryController:
         observed_kind = None
         if self.strategy == "adaptive":
             observed_kind = self.classify_mismatch(suspect)
-            # Fixed heuristic, not an oracle or a claim of optimal routing.
-            effective = "verbal_correction" if observed_kind == "tool_error" else "source_rollback"
+            # Fault-scope routing: shallow fix, snapshot restore, or source-bounded set.
+            effective = ADAPTIVE_ROUTING_RULE.get(observed_kind, ADAPTIVE_ROUTING_DEFAULT)
         if effective == "restart":
             target = self.snapshots[0]
             invalidated = {n["id"] for n in self.nodes}
